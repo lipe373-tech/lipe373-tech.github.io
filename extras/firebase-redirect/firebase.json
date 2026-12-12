@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "public": "public",
+    "redirects": [
+      { "regex": "^/.*$", "destination": "https://financeiro.amandapinheiromarketing.com.br", "type": 301 }
+    ],
+    "headers": [
+      { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+    ]
+  }
+}
