@@ -716,7 +716,7 @@ let saving=false,dirty=false,conflito=false,versaoAntiga=false,falhou=false,retr
 /* Número da versão deste arquivo. Subir um arquivo mais antigo que o que já gravou
    na nuvem trava o salvamento (e avisa) em vez de gravar por cima com código velho.
    Toda alteração no sistema = aumentar este número (AAAAMMDD ou AAAAMMDDn). */
-const APP_VERSAO=202612122;
+const APP_VERSAO=202612123;
 /* Rede de segurança: cada alteração fica guardada também neste aparelho até a nuvem
    confirmar. Se a nuvem recusar ou a aba fechar antes, nada se perde: ao abrir de novo,
    o sistema recupera (ou oferece baixar, se a nuvem tiver mudado nesse meio-tempo). */
@@ -2567,7 +2567,6 @@ function viewDashboard(){
   return `
   <div class="topbar"><div><h1>Olá, Amanda ✦</h1><div class="sub">Resumo de ${monthName(y)}</div></div>
     <button class="btn btn-primary" onclick="openForm('entrada')">+ Nova entrada</button></div>
-  ${lembPainelHTML(5)}
   <div class="cards">
     <div class="card"><div class="lbl">Entradas do mês</div><div class="val pos">${fmt(ent)}</div><div class="note">${setaTxt?`<b style="color:${setaCor}">${setaTxt}</b>`:''}${aRec?`${setaTxt?' · ':''}+ ${fmt(aRec)} a receber`:''}${atrasRec.length?` · <b>${atrasRec.length} atrasado(s)</b>`:''}</div></div>
     <div class="card"><div class="lbl">Saídas do mês</div><div class="val neg">${fmt(sai)}</div></div>
