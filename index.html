@@ -234,6 +234,8 @@ tr.conferido td.money{opacity:.65}
 /* ---------- LISTS ---------- */
 .duelist{display:flex;flex-direction:column;gap:10px}
 .dueitem{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg);border-radius:12px}
+.ret-acoes{display:flex;gap:8px;flex-shrink:0}
+@media(max-width:800px){.ret-acoes{width:100%}.ret-acoes .btn{flex:1}.dueitem:has(.ret-acoes) .who{flex:1;min-width:0}}
 .dueitem .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .dueitem .who{flex:1;min-width:0}
 .dueitem .who .n{font-size:14.5px;font-weight:500}
@@ -529,7 +531,7 @@ let fbApp,auth,db,currentUser=null;
 
 /* Expõe já no início (declarações de função são içadas) para os onclick/onchange do HTML
    funcionarem mesmo que algo mais abaixo falhe */
-Object.assign(window,{go,togglePrivado,trafFiltrar,trafNovaPlat,clearSample,openForm,closeModal,submitForm,del,receber,conferir,pagarConta,setTax,gerarRelatorio,setMovMes,setMovCat,setMovConf,setMovBusca,setContaFilter,setRelMes,doLogin,doReset,sair,openConfig,salvarEmpresa,exportExcel,exportJSON,restoreBackup,calcPrec,addListItem,removeListItem,resetLista,marcarNF,openGerarContrato,gcRecarregar,gcRespDoRep,gcVencToggle,gcPessoaToggle,fmtDoc,gcSalvar,gerarContratoPDF,toggleRel,openProposta,addPropItem,salvarProposta,gerarPropostaPDF,setPropStatus,regenDet,checkContratos,showBoasVindas,setMetaAno,setCliFiltro,setAnualAno,gerarFechamentoPDF,doSearch,toggleMSearch,listarCopias,baixarCopia,restaurarCopia,baixarPendente,descartarPendente,addPropSug,editServ,salvarServ,fecharServ,restaurarServAuto,irAbaAjustes,enviarRedefinicao,trafPushAtivar,trafPushDesativar,trafVerCartao,trafJaRecarreguei,trafTentarDeNovo,trafAlternarArq,trafDetalhe,trafCalc,trafForm,trafCliToggle,trafSalvar,trafRecargaForm,trafRecargaSalvar,trafSaldoForm,trafSaldoSalvar,trafCampForm,trafCampSalvar,trafCampPausar,trafCampRemover,trafObsSalvar,trafArquivar,setPropFiltro});
+Object.assign(window,{go,togglePrivado,trafFiltrar,trafNovaPlat,clearSample,openForm,closeModal,submitForm,del,receber,conferir,pagarConta,setTax,gerarRelatorio,setMovMes,setMovCat,setMovConf,setMovBusca,setContaFilter,setRelMes,doLogin,doReset,sair,openConfig,salvarEmpresa,exportExcel,exportJSON,restoreBackup,calcPrec,addListItem,removeListItem,resetLista,marcarNF,openGerarContrato,gcRecarregar,gcRespDoRep,gcVencToggle,gcPessoaToggle,fmtDoc,gcSalvar,gerarContratoPDF,toggleRel,openProposta,addPropItem,salvarProposta,gerarPropostaPDF,setPropStatus,regenDet,checkContratos,showBoasVindas,setMetaAno,setCliFiltro,setAnualAno,gerarFechamentoPDF,doSearch,toggleMSearch,listarCopias,baixarCopia,restaurarCopia,baixarPendente,descartarPendente,addPropSug,editServ,salvarServ,fecharServ,restaurarServAuto,irAbaAjustes,enviarRedefinicao,trafPushAtivar,trafPushDesativar,trafVerCartao,trafJaRecarreguei,trafTentarDeNovo,trafAlternarArq,trafDetalhe,trafCalc,trafForm,trafCliToggle,trafSalvar,trafRecargaForm,trafRecargaSalvar,trafSaldoForm,trafSaldoSalvar,trafCampForm,trafCampSalvar,trafCampPausar,trafCampRemover,trafObsSalvar,trafArquivar,setPropFiltro,propRetornoMsg,propRetornoFeito});
 const _loginForm=document.getElementById('loginForm');
 if(_loginForm)_loginForm.addEventListener('submit',e=>{e.preventDefault();doLogin();});
 /* Se a sessão for perdida algum dia, o e-mail já vem preenchido: só a senha. */
@@ -642,7 +644,7 @@ const SCHEMA={
   clientes:x=>({id:S.id(x.id)||uid(),nome:S.str(x.nome,200),servicos:Array.isArray(x.servicos)?x.servicos.slice(0,30).map(s=>S.str(s,120)):null,servico:S.str(x.servico),valorMensal:S.num(x.valorMensal),diaCobranca:S.int(x.diaCobranca,1,28,5),categoria:S.str(x.categoria,120),semNota:S.bool(x.semNota),
     status:S.pick(x.status,['ativo','inativo'],'ativo'),desde:S.date(x.desde),saidaEm:S.date(x.saidaEm),motivoSaida:S.str(x.motivoSaida,120),relSemanaEm:S.re(x.relSemanaEm,/^\d{4}-W\d{2}$/),relMesEm:S.re(x.relMesEm,/^\d{4}-\d{2}$/)}),
   contratos:x=>({id:S.id(x.id)||uid(),clienteId:S.id(x.clienteId),titulo:S.str(x.titulo,200),valor:S.num(x.valor),periodicidade:S.pick(x.periodicidade,['mensal','projeto'],'mensal'),inicio:S.date(x.inicio),fim:S.date(x.fim),status:S.pick(x.status,['rascunho','ativo','pausado','encerrado'],'ativo'),obs:S.str(x.obs),doc:S.docContrato(x.doc)}),
-  propostas:x=>({id:S.id(x.id)||uid(),data:S.date(x.data)||today(),nome:S.str(x.nome,200),contato:S.str(x.contato,200),status:S.pick(x.status,['rascunho','enviada','aceita','recusada'],'rascunho'),validade:S.date(x.validade),desconto:S.num(x.desconto),duracao:S.int(x.duracao,0,99,0),duracaoUn:S.pick(x.duracaoUn,['semanas','meses','anos'],'meses'),obs:S.str(x.obs,4000),
+  propostas:x=>({id:S.id(x.id)||uid(),data:S.date(x.data)||today(),nome:S.str(x.nome,200),contato:S.str(x.contato,200),status:S.pick(x.status,['rascunho','enviada','aceita','recusada'],'rascunho'),movidaEm:S.date(x.movidaEm),validade:S.date(x.validade),desconto:S.num(x.desconto),duracao:S.int(x.duracao,0,99,0),duracaoUn:S.pick(x.duracaoUn,['semanas','meses','anos'],'meses'),obs:S.str(x.obs,4000),
     itens:(Array.isArray(x.itens)?x.itens:[]).slice(0,50).filter(i=>i&&typeof i==='object').map(i=>({nome:S.str(i.nome,200),valor:S.num(i.valor),tipo:S.pick(i.tipo,['mensal','unico'],'mensal'),detalhes:S.str(i.detalhes,4000)}))}),
 };
 const COLECOES=Object.keys(SCHEMA);
@@ -669,7 +671,7 @@ let saving=false,dirty=false,conflito=false,versaoAntiga=false,falhou=false,retr
 /* Número da versão deste arquivo. Subir um arquivo mais antigo que o que já gravou
    na nuvem trava o salvamento (e avisa) em vez de gravar por cima com código velho.
    Toda alteração no sistema = aumentar este número (AAAAMMDD ou AAAAMMDDn). */
-const APP_VERSAO=202611141;
+const APP_VERSAO=202612121;
 /* Rede de segurança: cada alteração fica guardada também neste aparelho até a nuvem
    confirmar. Se a nuvem recusar ou a aba fechar antes, nada se perde: ao abrir de novo,
    o sistema recupera (ou oferece baixar, se a nuvem tiver mudado nesse meio-tempo). */
@@ -1038,10 +1040,11 @@ const PAGES=[
 ];
 function renderNav(){
   const atras=state.contas.filter(c=>contaStatus(c)==='atrasado').length;
+  const retN=propsRetorno().length;
   let grupoAnterior=null;
   document.getElementById('nav').innerHTML=PAGES.map(([k,l,sh,grupo])=>
     (grupo&&grupo!==grupoAnterior?(grupoAnterior=grupo,`<div class="nav-grupo" role="presentation">${GRUPOS_NAV[grupo]}</div>`):'')
-    +`<button class="${page===k?'active':''}" onclick="go('${k}')" aria-label="${l}${k==='trafego'&&trafAlertaN?', '+trafAlertaN+' em alerta':''}">${ICONS[k]}<span class="lg">${l}</span><span class="sh">${sh||l}</span>${k==='contas'&&atras?`<span class="navbadge">${atras}</span>`:''}${k==='trafego'&&trafAlertaN?`<span class="navbadge">${trafAlertaN}</span>`:''}</button>`
+    +`<button class="${page===k?'active':''}" onclick="go('${k}')" aria-label="${l}${k==='trafego'&&trafAlertaN?', '+trafAlertaN+' em alerta':''}">${ICONS[k]}<span class="lg">${l}</span><span class="sh">${sh||l}</span>${k==='contas'&&atras?`<span class="navbadge">${atras}</span>`:''}${k==='propostas'&&retN?`<span class="navbadge" title="propostas para dar retorno">${retN}</span>`:''}${k==='trafego'&&trafAlertaN?`<span class="navbadge">${trafAlertaN}</span>`:''}</button>`
   ).join('')
   +`<button class="mobileonly" onclick="openConfig()"><span style="font-size:18px;line-height:1">⚙</span><span>Ajustes</span></button>`
   +`<button class="mobileonly" onclick="sair()"><span style="font-size:18px;line-height:1">⏻</span><span>Sair</span></button>`;
@@ -1467,6 +1470,7 @@ function viewDashboard(){
   return `
   <div class="topbar"><div><h1>Olá, Amanda ✦</h1><div class="sub">Resumo de ${monthName(y)}</div></div>
     <button class="btn btn-primary" onclick="openForm('entrada')">+ Nova entrada</button></div>
+  ${(()=>{const r=propsRetorno();return r.length?`<div class="panel" style="margin-bottom:20px;border-left:4px solid var(--amber)"><h3>📩 Dê um retorno: ${r.length} proposta(s) sem resposta há ${RETORNO_DIAS}+ dias</h3>${propRetornoHTML(r,5)}</div>`:'';})()}
   <div class="cards">
     <div class="card"><div class="lbl">Entradas do mês</div><div class="val pos">${fmt(ent)}</div><div class="note">${setaTxt?`<b style="color:${setaCor}">${setaTxt}</b>`:''}${aRec?`${setaTxt?' · ':''}+ ${fmt(aRec)} a receber`:''}${atrasRec.length?` · <b>${atrasRec.length} atrasado(s)</b>`:''}</div></div>
     <div class="card"><div class="lbl">Saídas do mês</div><div class="val neg">${fmt(sai)}</div></div>
@@ -2880,6 +2884,7 @@ function viewPropostas(){
     <div class="card"><div class="lbl">Em negociação</div><div class="val" style="color:var(--amber)">${fmt(emJogo)}</div><div class="note">por mês, se todas fecharem</div></div>
     <div class="card"><div class="lbl">Expiradas sem resposta</div><div class="val ${expiradas.length?'neg':''}">${expiradas.length}</div><div class="note">${expiradas.length?'vale um último contato':'nenhuma'}</div></div>
   </div>
+  ${(()=>{const r=propsRetorno();return r.length?`<div class="panel" style="margin-bottom:18px;border-left:4px solid var(--amber)"><h3>📩 Hora de dar um retorno (${r.length})</h3><div class="desc-sub" style="margin:-4px 0 12px">Propostas enviadas há ${RETORNO_DIAS} dias ou mais sem nenhuma movimentação.</div>${propRetornoHTML(r,20)}</div>`:'';})()}
   <div class="filters"><select onchange="setPropFiltro(this.value)">
     <option value="todas" ${propFiltro==='todas'?'selected':''}>Todas (${todas.length})</option>
     <option value="aguardando" ${propFiltro==='aguardando'?'selected':''}>Aguardando resposta (${abertas})</option>
@@ -2895,7 +2900,7 @@ function viewPropostas(){
       <td><b>${esc(p.nome)}</b>${p.contato?`<div class="desc-sub">${esc(p.contato)}</div>`:''}</td>
       <td>${p.itens.map(i=>esc(i.nome)).join(', ')}${durTxt(p)?`<div class="desc-sub">contrato de ${durTxt(p)}</div>`:''}</td>
       <td class="money">${t.mensal?fmt(t.mensal)+'/mês':''}${t.mensal&&t.unico?'<div class="desc-sub">+ '+fmt(t.unico)+' único</div>':t.unico?fmt(t.unico):''}</td>
-      <td>${p.validade?fdate(p.validade):'—'}${venceu?' <span class="pill bad" style="font-size:11px">expirada</span>':(p.status==='enviada'&&diasDesde(p.data)>=5?` <div class="desc-sub" style="color:var(--amber)">sem resposta há ${diasDesde(p.data)} dias</div>`:'')}</td>
+      <td>${p.validade?fdate(p.validade):'—'}${venceu?' <span class="pill bad" style="font-size:11px">expirada</span>':(p.status==='enviada'&&propParadaDias(p)>=RETORNO_DIAS?` <div class="desc-sub" style="color:var(--amber)">parada há ${propParadaDias(p)} dias</div>`:'')}</td>
       <td><select style="padding:5px 8px;border:1.5px solid var(--rose);border-radius:8px;background:var(--cream);font-size:12.5px;outline:none" onchange="setPropStatus('${p.id}',this.value)">
         <option value="rascunho" ${p.status==='rascunho'?'selected':''}>Rascunho</option>
         <option value="enviada" ${p.status==='enviada'?'selected':''}>Enviada</option>
@@ -2905,7 +2910,33 @@ function viewPropostas(){
       <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="gerarPropostaPDF('${p.id}')">⤓ PDF</button> <button class="btn btn-ghost btn-sm" title="Gerar contrato a partir desta proposta" onclick="openGerarContrato(null,{propostaId:'${p.id}'})">Contrato</button> <button class="rowbtn" onclick="openProposta('${p.id}')">✎</button><button class="rowbtn" onclick="del('propostas','${p.id}')">🗑</button></td>
     </tr>`;}).join('')}</tbody></table>`:`<div class="empty">${todas.length?'Nenhuma proposta neste filtro.':'Nenhuma proposta ainda. Clique em "+ Nova proposta" para montar a primeira.'}</div>`}</div>`;
 }
-function setPropStatus(id,v){const p=state.propostas.find(x=>x.id===id);if(p){p.status=v;save();render();}}
+function setPropStatus(id,v){const p=state.propostas.find(x=>x.id===id);if(p){p.status=v;p.movidaEm=today();save();render();}}
+/* ---------- RETORNO DE PROPOSTAS ----------
+   Proposta enviada há 2 dias ou mais sem nenhuma movimentação (mudança de status
+   ou contato registrado) entra na lista de retorno. "Já falei" zera a contagem. */
+const RETORNO_DIAS=2;
+const propParadaDias=p=>{const ref=p.movidaEm||p.data;return ref?Math.floor((new Date(today())-new Date(ref))/864e5):0;};
+const propsRetorno=()=>state.propostas.filter(p=>p.status==='enviada'&&propParadaDias(p)>=RETORNO_DIAS).sort((a,b)=>propParadaDias(b)-propParadaDias(a));
+function propMsgRetorno(p){
+  const nome=(p.nome||'').trim();
+  return `Oi${nome?', '+nome:''}! Tudo bem? Passando para saber se você conseguiu olhar a proposta que te enviei. Ficou alguma dúvida? Se quiser, podemos conversar rapidinho para ajustar o que for preciso.`;
+}
+function propRetornoMsg(id){
+  const p=state.propostas.find(x=>x.id===id);if(!p)return;
+  const msg=propMsgRetorno(p),c=(p.contato||'').trim(),dig=c.replace(/\D/g,'');
+  if(/^\S+@\S+\.\S+$/.test(c)){location.href='mailto:'+c+'?subject='+encodeURIComponent('Sobre a proposta')+'&body='+encodeURIComponent(msg);return;}
+  if(dig.length>=10&&dig.length<=13&&!/[a-z@]/i.test(c)){window.open('https://wa.me/'+(dig.length<=11?'55'+dig:dig)+'?text='+encodeURIComponent(msg),'_blank','noopener');return;}
+  const ok=()=>alert('Mensagem copiada! Cole no WhatsApp ou Direct'+(c?' de '+c:'')+':\n\n'+msg);
+  if(navigator.clipboard)navigator.clipboard.writeText(msg).then(ok,()=>prompt('Copie a mensagem:',msg));else prompt('Copie a mensagem:',msg);
+}
+function propRetornoFeito(id){const p=state.propostas.find(x=>x.id===id);if(p){p.movidaEm=today();save();render();}}
+function propRetornoHTML(lista,max){
+  return `<div class="duelist">${lista.slice(0,max).map(p=>{const d=propParadaDias(p),t=propTotais(p);
+    return `<div class="dueitem"><span class="dot" style="background:${d>=5?'var(--red)':'var(--amber)'}"></span>
+    <div class="who"><div class="n">${esc(p.nome)}</div><div class="d">${p.movidaEm&&p.movidaEm!==p.data?'último contato':'enviada'} há ${d} dias${p.contato?' · '+esc(p.contato):''}${t.mensal?' · '+fmt(t.mensal)+'/mês':t.unico?' · '+fmt(t.unico):''}</div></div>
+    <div class="ret-acoes"><button class="btn btn-primary btn-sm" onclick="propRetornoMsg('${p.id}')">Mandar mensagem</button>
+    <button class="btn btn-ghost btn-sm" title="Registra o contato e volta a contar 2 dias" onclick="propRetornoFeito('${p.id}')">Já falei ✓</button></div></div>`;}).join('')}</div>${lista.length>max?`<div class="desc-sub" style="margin-top:10px">e mais ${lista.length-max} em Propostas</div>`:''}`;
+}
 function propRowHTML(i){
   return `<div class="prop-item" data-svc="${esc(i.svc||'')}">
     <input class="pi-nome" placeholder="Serviço" value="${esc(i.nome||'')}">
